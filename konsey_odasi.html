@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <title>JARVIS Yüksek Konseyi | Gözlem Odası</title>
+    <style>
+        body { background-color: #0b0c10; color: #c5c6c7; font-family: 'Courier New', Courier, monospace; margin: 0; padding: 20px; }
+        h1 { color: #66fcf1; text-align: center; border-bottom: 2px solid #45a29e; padding-bottom: 10px; text-transform: uppercase; letter-spacing: 2px; }
+        #chat-box { max-height: 80vh; overflow-y: auto; padding: 10px; border: 1px solid #1f2833; border-radius: 5px; background-color: #111; }
+        .message { margin-bottom: 15px; padding: 15px; border-radius: 8px; border-left: 4px solid; animation: fadeIn 0.5s; }
+        .speaker-Sistem { border-color: #ffffff; background-color: #1a1a1a; color: #aaa; }
+        .speaker-Gemini { border-color: #66fcf1; background-color: rgba(102, 252, 241, 0.05); }
+        .speaker-Groq { border-color: #f2a900; background-color: rgba(242, 169, 0, 0.05); }
+        .name { font-weight: bold; margin-bottom: 5px; text-transform: uppercase; letter-spacing: 1px; }
+        .speaker-Gemini .name { color: #66fcf1; }
+        .speaker-Groq .name { color: #f2a900; }
+        .time { font-size: 0.8em; color: #666; float: right; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        /* Özel Kaydırma Çubuğu */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #0b0c10; }
+        ::-webkit-scrollbar-thumb { background: #45a29e; border-radius: 4px; }
+    </style>
+</head>
+<body>
+    <h1>Yapay Zeka Konsey Odası</h1>
+    <div id="chat-box">
+        <div class="message speaker-Sistem">
+            <span class="name">SİSTEM BAĞLANTISI</span>
+            <div class="content">Gözlem odası aktif. Konsey logları bekleniyor...</div>
+        </div>
+    </div>
+
+    <script>
+        let lastLogCount = 0;
+        async function fetchLogs() {
+            try {
+                // cache'i engellemek için rastgele parametre ekliyoruz
+                const response = await fetch('debate_log.json?t=' + new Date().getTime());
+                if (!response.ok) return;
+                const logs = await response.json();
+                
+                if (logs.length > lastLogCount) {
+                    const chatBox = document.getElementById('chat-box');
+                    for (let i = lastLogCount; i < logs.length; i++) {
+                        const log = logs[i];
+                        const msgDiv = document.createElement('div');
+                        msgDiv.className = `message speaker-${log.speaker}`;
+                        msgDiv.innerHTML = `<span class="time">[${log.time}]</span><div class="name">${log.speaker}</div><div class="content">${log.message.replace(/\n/g, '<br>')}</div>`;
+                        chatBox.appendChild(msgDiv);
+                    }
+                    lastLogCount = logs.length;
+                    chatBox.scrollTop = chatBox.scrollHeight; // Otomatik en alta kaydır
+                }
+            } catch (e) {} // Dosya henüz yoksa sessizce bekle
+        }
+        setInterval(fetchLogs, 1000); // Her 1 saniyede bir logları kontrol et
+    </script>
+</body>
+</html>
